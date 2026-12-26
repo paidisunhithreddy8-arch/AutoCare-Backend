@@ -49,4 +49,14 @@ async function login(req, res, next) {
   }
 }
 
-module.exports = { register, login };
+// Returns all registered users without passwords (admin-only route)
+async function getAllUsers(req, res, next) {
+  try {
+    const users = await User.find().select('-password');
+    res.status(200).json(users);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { register, login, getAllUsers };

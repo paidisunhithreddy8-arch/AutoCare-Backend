@@ -1,27 +1,10 @@
 const mongoose = require('mongoose');
 
-let connectionPromise = null;
-
-// Connects to MongoDB and reuses the connection on serverless warm calls
+// Connects to MongoDB Atlas once and skips reconnecting if already connected
 async function connectDB() {
   if (mongoose.connection.readyState === 1) return;
-  if (!connectionPromise) {
-    // Extract a clean MongoDB URI even if extra text or quotes were pasted
-    const rawUri = (process.env.MONGO_URI || '').trim();
-    const match = rawUri.match(/mongodb(?:\+srv)?:\/\/[^\s"']+/);
-    const mongoUri = match ? match[0] : rawUri;
-
-    connectionPromise = mongoose.connect(mongoUri).then((conn) => {
-      console.log('MongoDB connected');
-      return conn;
-    });
-  }
-  try {
-    await connectionPromise;
-  } catch (err) {
-    connectionPromise = null;
-    throw err;
-  }
+  await mongoose.connect(process.env.MONGO_URI);
+  console.log('MongoDB connected');
 }
 
 module.exports = connectDB;
