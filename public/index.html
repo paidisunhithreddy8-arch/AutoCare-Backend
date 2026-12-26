@@ -7,7 +7,7 @@
   <style>
     body { font-family: Arial, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; background: #f3f4f6; color: #1f2937; }
     .card { background: #fff; padding: 16px; margin-bottom: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-    h1 { margin-bottom: 8px; } h2 { margin-top: 0; font-size: 1.1rem; }
+    h1, h2 { margin: 0 0 10px; } h2 { font-size: 1.1rem; }
     input, select, button { padding: 8px 10px; margin: 4px 2px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px; }
     button { background: #2563eb; color: #fff; border: none; cursor: pointer; }
     button.sec { background: #6b7280; } button.del { background: #dc2626; }
@@ -21,7 +21,6 @@
   <h1>AutoCare</h1>
   <div id="msg" class="msg hidden"></div>
 
-  <!-- Auth section: Register or Login -->
   <div id="authCard" class="card">
     <h2>Login / Register</h2>
     <div class="row">
@@ -29,51 +28,37 @@
       <input id="email" type="email" placeholder="Email" />
       <input id="password" type="password" placeholder="Password" />
       <select id="role"><option value="user">user</option><option value="admin">admin</option></select>
-    </div>
-    <div class="row">
       <button onclick="login()">Login</button>
       <button class="sec" onclick="register()">Register</button>
     </div>
   </div>
 
-  <!-- Logged-in bar -->
   <div id="userBar" class="card hidden">
-    <div class="item">
-      <span id="userInfo"></span>
-      <button class="sec" onclick="logout()">Logout</button>
-    </div>
+    <div class="item"><span id="userInfo"></span><button class="sec" onclick="logout()">Logout</button></div>
   </div>
 
-  <!-- Vehicles section -->
   <div id="appArea" class="hidden">
     <div class="card">
       <h2>Vehicles</h2>
       <div class="row">
-        <input id="make" placeholder="Make (e.g. Hyundai)" />
-        <input id="model" placeholder="Model (e.g. i20)" />
-        <input id="plate" placeholder="Plate (e.g. TS09AB1234)" />
-        <input id="year" type="number" placeholder="Year" style="width:90px" />
+        <input id="make" placeholder="Make" /><input id="model" placeholder="Model" />
+        <input id="plate" placeholder="Plate (TS09AB1234)" /><input id="year" type="number" placeholder="Year" style="width:88px" />
         <button onclick="addVehicle()">Add Vehicle</button>
       </div>
       <div id="vehicleList"></div>
     </div>
 
-    <!-- Bookings section -->
     <div class="card">
       <h2>Service Bookings</h2>
       <div class="row">
         <select id="bVehicle"></select>
-        <input id="serviceType" placeholder="Service type (e.g. Oil Change)" />
-        <input id="bDate" type="date" />
+        <input id="serviceType" placeholder="Service type" /><input id="bDate" type="date" />
         <button onclick="createBooking()">Create Booking</button>
       </div>
       <div class="row" style="margin-top:8px">
-        <input id="bookingId" placeholder="Booking ID" style="flex:1; min-width:200px" />
-        <button class="sec" onclick="getBooking()">Get Booking</button>
-        <select id="bStatus">
-          <option value="pending">pending</option><option value="in-progress">in-progress</option>
-          <option value="completed">completed</option><option value="cancelled">cancelled</option>
-        </select>
+        <input id="bookingId" placeholder="Booking ID" style="flex:1; min-width:190px" />
+        <button class="sec" onclick="getBooking()">Get</button>
+        <select id="bStatus"><option>pending</option><option>in-progress</option><option>completed</option><option>cancelled</option></select>
         <button onclick="updateBooking()">Update Status</button>
       </div>
       <p id="bookingOut"></p>
@@ -85,13 +70,9 @@
     let user = JSON.parse(localStorage.getItem('user') || 'null');
     const el = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const showMsg = (t) => { el('msg').textContent = t; el('msg').classList.remove('hidden'); };
 
-    function showMsg(text) {
-      el('msg').textContent = text;
-      el('msg').classList.remove('hidden');
-    }
-
-    // Helper around fetch() that attaches the JWT Bearer token automatically
+    // Shared fetch() helper that attaches the JWT Bearer token automatically
     async function api(url, method = 'GET', body) {
       const headers = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = 'Bearer ' + token;
@@ -102,43 +83,33 @@
     }
 
     function updateUI() {
-      const loggedIn = Boolean(token && user);
-      el('authCard').classList.toggle('hidden', loggedIn);
-      el('userBar').classList.toggle('hidden', !loggedIn);
-      el('appArea').classList.toggle('hidden', !loggedIn);
-      if (loggedIn) {
-        el('userInfo').textContent = `${user.name} (${user.email}) — role: ${user.role}`;
-        loadVehicles();
-      }
+      const on = Boolean(token && user);
+      el('authCard').classList.toggle('hidden', on);
+      el('userBar').classList.toggle('hidden', !on);
+      el('appArea').classList.toggle('hidden', !on);
+      if (on) { el('userInfo').textContent = `${user.name} (${user.email}) — role: ${user.role}`; loadVehicles(); }
     }
 
     function saveAuth(data) {
       token = data.token; user = data.user;
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user));
       updateUI();
     }
 
-    // Auth actions
+    // Auth fetch calls
     async function register() {
-      try {
-        const data = await api('/api/auth/register', 'POST', { name: el('name').value, email: el('email').value, password: el('password').value, role: el('role').value });
-        saveAuth(data); showMsg('Account created and logged in.');
-      } catch (e) { showMsg(e.message); }
+      try { saveAuth(await api('/api/auth/register', 'POST', { name: el('name').value, email: el('email').value, password: el('password').value, role: el('role').value })); showMsg('Registered and logged in.'); }
+      catch (e) { showMsg(e.message); }
     }
     async function login() {
-      try {
-        const data = await api('/api/auth/login', 'POST', { email: el('email').value, password: el('password').value });
-        saveAuth(data); showMsg('Logged in.');
-      } catch (e) { showMsg(e.message); }
+      try { saveAuth(await api('/api/auth/login', 'POST', { email: el('email').value, password: el('password').value })); showMsg('Logged in.'); }
+      catch (e) { showMsg(e.message); }
     }
     function logout() {
-      token = ''; user = null;
-      localStorage.removeItem('token'); localStorage.removeItem('user');
-      el('bookingOut').textContent = ''; updateUI(); showMsg('Logged out.');
+      token = ''; user = null; localStorage.clear(); el('bookingOut').textContent = ''; updateUI(); showMsg('Logged out.');
     }
 
-    // Vehicle actions
+    // Vehicle fetch calls
     async function loadVehicles() {
       try {
         const list = await api('/api/vehicles');
@@ -151,14 +122,11 @@
       } catch (e) { showMsg(e.message); }
     }
     async function addVehicle() {
-      try {
-        await api('/api/vehicles', 'POST', { make: el('make').value, model: el('model').value, plateNumber: el('plate').value, year: Number(el('year').value) });
-        showMsg('Vehicle added.'); loadVehicles();
-      } catch (e) { showMsg(e.message); }
+      try { await api('/api/vehicles', 'POST', { make: el('make').value, model: el('model').value, plateNumber: el('plate').value, year: Number(el('year').value) }); showMsg('Vehicle added.'); loadVehicles(); }
+      catch (e) { showMsg(e.message); }
     }
     async function editVehicle(id, oldYear) {
-      const year = prompt('Enter new year:', oldYear);
-      if (!year) return;
+      const year = prompt('Enter new year:', oldYear); if (!year) return;
       try { await api('/api/vehicles/' + id, 'PATCH', { year: Number(year) }); showMsg('Vehicle updated.'); loadVehicles(); }
       catch (e) { showMsg(e.message); }
     }
@@ -167,28 +135,23 @@
       catch (e) { showMsg(e.message); }
     }
 
-    // Booking actions
+    // Booking fetch calls
     async function createBooking() {
       try {
         const b = await api('/api/bookings', 'POST', { vehicle: el('bVehicle').value, serviceType: el('serviceType').value, date: el('bDate').value });
-        el('bookingId').value = b._id;
-        el('bookingOut').textContent = `Created: ${b.serviceType} | Date: ${b.date.slice(0,10)} | Status: ${b.status}`;
-        showMsg('Booking created.');
+        el('bookingId').value = b._id; el('bookingOut').textContent = `Created: ${b.serviceType} | ${b.date.slice(0,10)} | Status: ${b.status}`; showMsg('Booking created.');
       } catch (e) { showMsg(e.message); }
     }
     async function getBooking() {
       try {
         const b = await api('/api/bookings/' + el('bookingId').value.trim());
-        el('bStatus').value = b.status;
-        el('bookingOut').textContent = `${b.vehicle.make} ${b.vehicle.model} | ${b.serviceType} | ${b.date.slice(0,10)} | Status: ${b.status}`;
-        showMsg('Booking loaded.');
+        el('bStatus').value = b.status; el('bookingOut').textContent = `${b.vehicle.make} ${b.vehicle.model} | ${b.serviceType} | ${b.date.slice(0,10)} | Status: ${b.status}`; showMsg('Booking loaded.');
       } catch (e) { showMsg(e.message); }
     }
     async function updateBooking() {
       try {
         const b = await api('/api/bookings/' + el('bookingId').value.trim(), 'PATCH', { status: el('bStatus').value });
-        el('bookingOut').textContent = `Updated: ${b.serviceType} | Date: ${b.date.slice(0,10)} | Status: ${b.status}`;
-        showMsg('Booking status updated.');
+        el('bookingOut').textContent = `Updated: ${b.serviceType} | ${b.date.slice(0,10)} | Status: ${b.status}`; showMsg('Booking updated.');
       } catch (e) { showMsg(e.message); }
     }
 
