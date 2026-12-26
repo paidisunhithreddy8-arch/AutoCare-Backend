@@ -1,4 +1,5 @@
 require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const connectDB = require('./config/db');
 const errorHandler = require('./middleware/errorMiddleware');
@@ -8,9 +9,15 @@ const bookingRoutes = require('./routes/bookingRoutes');
 
 const app = express();
 app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 
-// Simple health-check route
+// Serve the minimal frontend UI
 app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// Simple JSON health-check route
+app.get('/api/health', (req, res) => {
   res.json({ message: 'AutoCare API is running' });
 });
 
