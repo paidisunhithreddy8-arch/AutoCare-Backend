@@ -22,6 +22,20 @@ async function createBooking(req, res, next) {
   }
 }
 
+// Returns the user's own bookings, or all bookings if the user is an admin
+async function getBookings(req, res, next) {
+  try {
+    const filter = req.user.role === 'admin' ? {} : { user: req.user._id };
+    const bookings = await Booking.find(filter)
+      .populate('user', 'name email')
+      .populate('vehicle', 'make model plateNumber year')
+      .sort({ createdAt: -1 });
+    res.status(200).json(bookings);
+  } catch (err) {
+    next(err);
+  }
+}
+
 // Returns one booking if the requester created it or is an admin
 async function getBookingById(req, res, next) {
   try {
@@ -60,4 +74,4 @@ async function updateBooking(req, res, next) {
   }
 }
 
-module.exports = { createBooking, getBookingById, updateBooking };
+module.exports = { createBooking, getBookings, getBookingById, updateBooking };

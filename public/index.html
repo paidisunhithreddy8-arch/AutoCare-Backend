@@ -3,159 +3,350 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoCare - Vehicle Service Manager</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; background: #f3f4f6; color: #1f2937; }
-    .card { background: #fff; padding: 16px; margin-bottom: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-    h1, h2 { margin: 0 0 10px; } h2 { font-size: 1.1rem; }
-    input, select, button { padding: 8px 10px; margin: 4px 2px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px; }
-    button { background: #2563eb; color: #fff; border: none; cursor: pointer; }
-    button.sec { background: #6b7280; } button.del { background: #dc2626; }
-    .hidden { display: none; } .msg { padding: 8px 10px; border-radius: 6px; background: #e0f2fe; margin-bottom: 12px; }
-    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e5e7eb; }
-    .item:last-child { border-bottom: none; }
-  </style>
+  <title>Sri Sairam Auto Care — Vehicle Service & Management Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <h1>AutoCare</h1>
-  <div id="msg" class="msg hidden"></div>
+  <!-- Sticky Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Sri Sairam Auto Care</strong>
+          <small>Multi-Brand Service &bull; Live Portal</small>
+        </span>
+      </a>
 
-  <div id="authCard" class="card">
-    <h2>Login / Register</h2>
-    <div class="row">
-      <input id="name" placeholder="Name (for register)" />
-      <input id="email" type="email" placeholder="Email" />
-      <input id="password" type="password" placeholder="Password" />
-      <select id="role"><option value="user">user</option><option value="admin">admin</option></select>
-      <button onclick="login()">Login</button>
-      <button class="sec" onclick="register()">Register</button>
+      <nav class="nav-links">
+        <a href="#services">Services</a>
+        <a href="#portal">Portal</a>
+        <a href="#console">API Console</a>
+      </nav>
+
+      <div class="nav-right">
+        <span id="apiStatus" class="status-badge checking">
+          <span class="dot"></span>
+          <span id="apiStatusText">Checking API…</span>
+        </span>
+        <div id="navUser" class="nav-user hidden">
+          <span id="navUserName"></span>
+          <span id="navUserRole" class="role-pill"></span>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Trusted Automotive Service Center</span>
+        <h1>Precision Car Care, Backed by a Live Cloud Portal</h1>
+        <p>
+          Manage your vehicles, schedule workshop appointments, and track live service status from
+          <strong>Sri Sairam Auto Care</strong> — powered by Node.js, Express, MongoDB Atlas &amp; JWT Security.
+        </p>
+        <div class="hero-actions">
+          <a href="#portal" class="btn btn-amber">Open Service Portal</a>
+          <a href="#services" class="btn btn-outline-light">Browse Services</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h3>Workshop Highlights</h3>
+        <ul class="highlight-list">
+          <li>
+            <span class="hl-dot"></span>
+            <div><strong>Multi-Brand Care</strong><span>Hatchbacks, Sedans &amp; SUVs — Petrol, Diesel &amp; EV</span></div>
+          </li>
+          <li>
+            <span class="hl-dot"></span>
+            <div><strong>24-Point Inspection</strong><span>Engine, brakes, suspension, AC &amp; fluid checks included</span></div>
+          </li>
+          <li>
+            <span class="hl-dot"></span>
+            <div><strong>Live MongoDB Tracking</strong><span>Every vehicle &amp; booking synced directly to Atlas</span></div>
+          </li>
+          <li>
+            <span class="hl-dot"></span>
+            <div><strong>JWT Role Security</strong><span>Users manage their own garage; Admins oversee all</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Showcase -->
+  <section id="services" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">Workshop Packages</span>
+        <h2>Our Service Menu</h2>
+        <p>Click any service package to pre-fill your appointment in the Service Portal below.</p>
+      </div>
+
+      <div class="services-grid">
+        <article class="service-card">
+          <div class="service-top">
+            <span class="service-ico">🛠️</span>
+            <span class="price-tag">₹2,499</span>
+          </div>
+          <h3>General Servicing &amp; Oil Change</h3>
+          <p>Engine oil &amp; filter replacement, coolant top-up, air filter cleaning, and full 24-point checkup.</p>
+          <button type="button" class="btn btn-soft" onclick="selectService('General Servicing & Oil Change')">Book This Service →</button>
+        </article>
+
+        <article class="service-card">
+          <div class="service-top">
+            <span class="service-ico">🛑</span>
+            <span class="price-tag">₹1,799</span>
+          </div>
+          <h3>Brake &amp; Suspension Check</h3>
+          <p>Brake pad &amp; disc inspection, brake fluid flush, shock absorber testing, and road safety audit.</p>
+          <button type="button" class="btn btn-soft" onclick="selectService('Brake & Suspension Check')">Book This Service →</button>
+        </article>
+
+        <article class="service-card">
+          <div class="service-top">
+            <span class="service-ico">❄️</span>
+            <span class="price-tag">₹1,999</span>
+          </div>
+          <h3>AC Cooling &amp; Gas Refill</h3>
+          <p>Compressor diagnostics, refrigerant refill, cabin filter sanitization, and cooling coil flush.</p>
+          <button type="button" class="btn btn-soft" onclick="selectService('AC Cooling & Gas Refill')">Book This Service →</button>
+        </article>
+
+        <article class="service-card">
+          <div class="service-top">
+            <span class="service-ico">⚙️</span>
+            <span class="price-tag">₹899</span>
+          </div>
+          <h3>Wheel Alignment &amp; Balancing</h3>
+          <p>Computerized 3D wheel alignment, tyre rotation, balancing weights, and tread wear inspection.</p>
+          <button type="button" class="btn btn-soft" onclick="selectService('Wheel Alignment & Balancing')">Book This Service →</button>
+        </article>
+
+        <article class="service-card">
+          <div class="service-top">
+            <span class="service-ico">🔌</span>
+            <span class="price-tag">₹1,299</span>
+          </div>
+          <h3>Engine Diagnostics</h3>
+          <p>OBD-II scanner fault code readouts, battery &amp; alternator load test, and sensor calibration.</p>
+          <button type="button" class="btn btn-soft" onclick="selectService('Engine Diagnostics')">Book This Service →</button>
+        </article>
+
+        <article class="service-card">
+          <div class="service-top">
+            <span class="service-ico">✨</span>
+            <span class="price-tag">₹1,499</span>
+          </div>
+          <h3>Full Wash &amp; Interior Detailing</h3>
+          <p>Underbody foam wash, upholstery vacuuming, dashboard conditioning, and exterior wax polish.</p>
+          <button type="button" class="btn btn-soft" onclick="selectService('Full Wash & Interior Detailing')">Book This Service →</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer / Admin Service Portal -->
+  <section id="portal" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">Customer &amp; Admin Portal</span>
+        <h2>Manage Vehicles &amp; Service Bookings</h2>
+        <p>Every action on this portal executes real REST API calls against the live backend.</p>
+      </div>
+
+      <!-- Logged-out View: Auth Tabs + Security Summary -->
+      <div id="authSection" class="auth-layout">
+        <div class="panel">
+          <div class="tabs">
+            <button type="button" id="tabLogin" class="tab active" onclick="switchAuthTab('login')">Sign In</button>
+            <button type="button" id="tabRegister" class="tab" onclick="switchAuthTab('register')">Create Account</button>
+          </div>
+
+          <form id="loginForm" class="stack" onsubmit="handleLogin(event)">
+            <label>Email Address
+              <input id="loginEmail" type="email" placeholder="ravi@example.com" required />
+            </label>
+            <label>Password
+              <input id="loginPassword" type="password" placeholder="Enter password" required />
+            </label>
+            <button type="submit" class="btn btn-primary btn-block">Sign In to Portal</button>
+          </form>
+
+          <form id="registerForm" class="stack hidden" onsubmit="handleRegister(event)">
+            <label>Full Name
+              <input id="regName" type="text" placeholder="Ravi Kumar" required />
+            </label>
+            <label>Email Address
+              <input id="regEmail" type="email" placeholder="ravi@example.com" required />
+            </label>
+            <label>Password
+              <input id="regPassword" type="password" placeholder="Minimum 6 characters" required />
+            </label>
+            <label>Account Role
+              <select id="regRole">
+                <option value="user">Customer (user) — own vehicles &amp; bookings</option>
+                <option value="admin">Workshop Manager (admin) — view &amp; manage all</option>
+              </select>
+            </label>
+            <button type="submit" class="btn btn-amber btn-block">Create Account</button>
+          </form>
+        </div>
+
+        <div class="panel info-panel">
+          <h3>How Our Backend Secures Every Account</h3>
+          <div class="info-item">
+            <strong>1. Password Hashing (bcryptjs)</strong>
+            <p>Passwords are automatically hashed with 10 salt rounds in the Mongoose <code>pre('save')</code> hook and never returned in JSON.</p>
+          </div>
+          <div class="info-item">
+            <strong>2. Stateless JWT Auth</strong>
+            <p>Signing in returns a signed Bearer token (valid 7 days). Every protected request passes through <code>authMiddleware</code>.</p>
+          </div>
+          <div class="info-item">
+            <strong>3. Ownership &amp; Admin Scope</strong>
+            <p>Regular users only see, edit, and delete their own records. Admin accounts can manage all customer vehicles &amp; bookings.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logged-in View: Dashboard -->
+      <div id="dashboardSection" class="hidden">
+        <!-- 4 Live KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Vehicles</span>
+            <strong id="kpiVehicles" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Active Bookings</span>
+            <strong id="kpiActive" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Completed Services</span>
+            <strong id="kpiCompleted" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Access Scope</span>
+            <strong id="kpiScope" class="kpi-scope">My Garage</strong>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <!-- Vehicles Panel -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3>My Garage (Vehicles)</h3>
+              <button type="button" class="btn btn-sm btn-soft" onclick="loadVehicles()">↻ Refresh</button>
+            </div>
+            <form class="inline-form" onsubmit="handleAddVehicle(event)">
+              <input id="vMake" placeholder="Make (e.g. Hyundai)" required />
+              <input id="vModel" placeholder="Model (e.g. i20)" required />
+              <input id="vPlate" placeholder="Plate (TS09AB1234)" required />
+              <input id="vYear" type="number" min="1980" max="2030" placeholder="Year" required />
+              <button type="submit" class="btn btn-primary">+ Add Vehicle</button>
+            </form>
+            <div id="vehicleList" class="card-list"></div>
+          </div>
+
+          <!-- Bookings Panel -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Service Bookings</h3>
+              <button type="button" class="btn btn-sm btn-soft" onclick="loadBookings()">↻ Refresh</button>
+            </div>
+            <form class="inline-form" onsubmit="handleCreateBooking(event)">
+              <select id="bVehicle" required></select>
+              <input id="bServiceType" placeholder="Service type" required />
+              <input id="bDate" type="date" required />
+              <button type="submit" class="btn btn-amber">+ Book Service</button>
+            </form>
+
+            <!-- Lookup by ID -->
+            <div class="lookup-bar">
+              <input id="lookupId" placeholder="Lookup booking by ID (GET /api/bookings/:id)" />
+              <button type="button" class="btn btn-sm btn-soft" onclick="handleLookupBooking()">Lookup</button>
+            </div>
+            <div id="lookupResult" class="lookup-result hidden"></div>
+
+            <!-- Live Bookings List -->
+            <div id="bookingList" class="card-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Backend API Console (Viva Presentation Panel) -->
+  <section id="console" class="section console-section">
+    <div class="container">
+      <div class="console-head">
+        <div>
+          <span class="section-tag tag-dark">Live Demo Inspector</span>
+          <h2>Live Backend API Console</h2>
+          <p>Watch real HTTP methods, status codes, latency, and JSON responses from every click above.</p>
+        </div>
+        <div class="console-actions">
+          <button type="button" class="btn btn-danger" onclick="testUnauthorized()">Test 401 Security (No Token)</button>
+          <button type="button" class="btn btn-outline-light" onclick="clearConsole()">Clear Log</button>
+        </div>
+      </div>
+      <div id="apiLog" class="api-console">
+        <div class="console-empty">Interact with the portal or click "Test 401 Security (No Token)" to inspect live API calls…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Sri Sairam Auto Care</strong>
+        <p>Hyderabad, Telangana &bull; Open Mon–Sun, 9:00 AM – 8:00 PM</p>
+      </div>
+      <div class="stack-badges">
+        <span>Node.js</span>
+        <span>Express</span>
+        <span>MongoDB Atlas</span>
+        <span>bcryptjs</span>
+        <span>JWT</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Edit Vehicle Modal -->
+  <div id="editModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="panel-head">
+        <h3 id="editModalTitle">Edit Vehicle</h3>
+        <button type="button" class="btn btn-sm btn-soft" onclick="closeEditModal()">✕</button>
+      </div>
+      <form class="stack" onsubmit="handleSaveVehicleEdit(event)">
+        <input id="editId" type="hidden" />
+        <label>Make <input id="editMake" required /></label>
+        <label>Model <input id="editModel" required /></label>
+        <label>Plate Number <input id="editPlate" required /></label>
+        <label>Year <input id="editYear" type="number" min="1980" max="2030" required /></label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-soft" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <div id="userBar" class="card hidden">
-    <div class="item"><span id="userInfo"></span><button class="sec" onclick="logout()">Logout</button></div>
-  </div>
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
 
-  <div id="appArea" class="hidden">
-    <div class="card">
-      <h2>Vehicles</h2>
-      <div class="row">
-        <input id="make" placeholder="Make" /><input id="model" placeholder="Model" />
-        <input id="plate" placeholder="Plate (TS09AB1234)" /><input id="year" type="number" placeholder="Year" style="width:88px" />
-        <button onclick="addVehicle()">Add Vehicle</button>
-      </div>
-      <div id="vehicleList"></div>
-    </div>
-
-    <div class="card">
-      <h2>Service Bookings</h2>
-      <div class="row">
-        <select id="bVehicle"></select>
-        <input id="serviceType" placeholder="Service type" /><input id="bDate" type="date" />
-        <button onclick="createBooking()">Create Booking</button>
-      </div>
-      <div class="row" style="margin-top:8px">
-        <input id="bookingId" placeholder="Booking ID" style="flex:1; min-width:190px" />
-        <button class="sec" onclick="getBooking()">Get</button>
-        <select id="bStatus"><option>pending</option><option>in-progress</option><option>completed</option><option>cancelled</option></select>
-        <button onclick="updateBooking()">Update Status</button>
-      </div>
-      <p id="bookingOut"></p>
-    </div>
-  </div>
-
-  <script>
-    let token = localStorage.getItem('token') || '';
-    let user = JSON.parse(localStorage.getItem('user') || 'null');
-    const el = (id) => document.getElementById(id);
-    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    const showMsg = (t) => { el('msg').textContent = t; el('msg').classList.remove('hidden'); };
-
-    // Shared fetch() helper that attaches the JWT Bearer token automatically
-    async function api(url, method = 'GET', body) {
-      const headers = { 'Content-Type': 'application/json' };
-      if (token) headers.Authorization = 'Bearer ' + token;
-      const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Request failed');
-      return data;
-    }
-
-    function updateUI() {
-      const on = Boolean(token && user);
-      el('authCard').classList.toggle('hidden', on);
-      el('userBar').classList.toggle('hidden', !on);
-      el('appArea').classList.toggle('hidden', !on);
-      if (on) { el('userInfo').textContent = `${user.name} (${user.email}) — role: ${user.role}`; loadVehicles(); }
-    }
-
-    function saveAuth(data) {
-      token = data.token; user = data.user;
-      localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user));
-      updateUI();
-    }
-
-    // Auth fetch calls
-    async function register() {
-      try { saveAuth(await api('/api/auth/register', 'POST', { name: el('name').value, email: el('email').value, password: el('password').value, role: el('role').value })); showMsg('Registered and logged in.'); }
-      catch (e) { showMsg(e.message); }
-    }
-    async function login() {
-      try { saveAuth(await api('/api/auth/login', 'POST', { email: el('email').value, password: el('password').value })); showMsg('Logged in.'); }
-      catch (e) { showMsg(e.message); }
-    }
-    function logout() {
-      token = ''; user = null; localStorage.clear(); el('bookingOut').textContent = ''; updateUI(); showMsg('Logged out.');
-    }
-
-    // Vehicle fetch calls
-    async function loadVehicles() {
-      try {
-        const list = await api('/api/vehicles');
-        el('vehicleList').innerHTML = list.length ? list.map((v) =>
-          `<div class="item"><span><b>${esc(v.make)} ${esc(v.model)}</b> (${esc(v.year)}) — ${esc(v.plateNumber)}</span>
-           <span><button class="sec" onclick="editVehicle('${v._id}','${esc(v.year)}')">Edit Year</button>
-           <button class="del" onclick="deleteVehicle('${v._id}')">Delete</button></span></div>`
-        ).join('') : '<p>No vehicles yet.</p>';
-        el('bVehicle').innerHTML = list.map((v) => `<option value="${v._id}">${esc(v.make)} ${esc(v.model)} (${esc(v.plateNumber)})</option>`).join('');
-      } catch (e) { showMsg(e.message); }
-    }
-    async function addVehicle() {
-      try { await api('/api/vehicles', 'POST', { make: el('make').value, model: el('model').value, plateNumber: el('plate').value, year: Number(el('year').value) }); showMsg('Vehicle added.'); loadVehicles(); }
-      catch (e) { showMsg(e.message); }
-    }
-    async function editVehicle(id, oldYear) {
-      const year = prompt('Enter new year:', oldYear); if (!year) return;
-      try { await api('/api/vehicles/' + id, 'PATCH', { year: Number(year) }); showMsg('Vehicle updated.'); loadVehicles(); }
-      catch (e) { showMsg(e.message); }
-    }
-    async function deleteVehicle(id) {
-      try { await api('/api/vehicles/' + id, 'DELETE'); showMsg('Vehicle deleted.'); loadVehicles(); }
-      catch (e) { showMsg(e.message); }
-    }
-
-    // Booking fetch calls
-    async function createBooking() {
-      try {
-        const b = await api('/api/bookings', 'POST', { vehicle: el('bVehicle').value, serviceType: el('serviceType').value, date: el('bDate').value });
-        el('bookingId').value = b._id; el('bookingOut').textContent = `Created: ${b.serviceType} | ${b.date.slice(0,10)} | Status: ${b.status}`; showMsg('Booking created.');
-      } catch (e) { showMsg(e.message); }
-    }
-    async function getBooking() {
-      try {
-        const b = await api('/api/bookings/' + el('bookingId').value.trim());
-        el('bStatus').value = b.status; el('bookingOut').textContent = `${b.vehicle.make} ${b.vehicle.model} | ${b.serviceType} | ${b.date.slice(0,10)} | Status: ${b.status}`; showMsg('Booking loaded.');
-      } catch (e) { showMsg(e.message); }
-    }
-    async function updateBooking() {
-      try {
-        const b = await api('/api/bookings/' + el('bookingId').value.trim(), 'PATCH', { status: el('bStatus').value });
-        el('bookingOut').textContent = `Updated: ${b.serviceType} | ${b.date.slice(0,10)} | Status: ${b.status}`; showMsg('Booking updated.');
-      } catch (e) { showMsg(e.message); }
-    }
-
-    updateUI();
-  </script>
+  <script src="/app.js"></script>
 </body>
 </html>
