@@ -32,7 +32,7 @@ app.use('/api/bookings', bookingRoutes);
 // Central error handler must be registered after all routes
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT) || 5000;
 
 // Start the server normally for local dev and Render; Vercel imports `app`
 if (require.main === module) {
